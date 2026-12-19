@@ -13,7 +13,8 @@ function createSupplierSearch({discover,verify,timeoutMs=10000}){
  return results.filter(r=>r.status==='fulfilled').map(r=>r.value).filter(o=>o&&allowed(o.url,host)&&o.verified===true&&o.inStock===true&&o.currency==='EUR'&&o.format==='retail'&&Number.isFinite(o.price)&&o.price>0&&normalize(o.name)===normalize(product.name)&&normalize(o.concentration)===normalize(product.concentration)&&o.ml===product.ml).map(o=>({...o,supplier}));
  }catch{return [];}
  }));
- return batches.flat();
+ // One verified retail offer per supplier; use the lowest available price.
+ return batches.flatMap(offers=>offers.length?[offers.reduce((best,o)=>o.price<best.price?o:best)]:[]);
  };
 }
 module.exports={createSupplierSearch,HOSTS};
