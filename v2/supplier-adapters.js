@@ -11,7 +11,7 @@ function extract(html,url,product){
  const matches=[];
  for(const n of nodes){
  const title=norm(n.name).replace(/(\d)ml\b/g,'$1 ml');
- if(!expected.includes(title)||/\b(tester|sample|amostra|decant|refill)\b/i.test(String(n.name)+' '+String(n.description||'')))continue;
+ if(!expected.includes(title)||/\b(tester|sample|amostra|decant|refill|recargas?|recambios?|recharges?)\b/i.test(String(n.name)+' '+String(n.description||'')))continue;
  const offers=[n.offers].flat().filter(Boolean);
  if(offers.length!==1)continue;
  const o=offers[0];
