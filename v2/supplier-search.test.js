@@ -28,3 +28,8 @@ test('extract only exact retail variant with stock',()=>{
  assert.equal(extract(html({...node,offers:{...node.offers,availability:'https://schema.org/OutOfStock'}}),url,product),null);
  assert.equal(extract(html([node,node]),url,product),null);
 });
+
+test('reject localized refill descriptions even with exact retail title',()=>{
+ for(const description of ['Recarga 50 ml','Recambio 50 ml','Recharge 50 ml'])assert.equal(extract(html({...node,description}),url,product),null);
+ assert.equal(extract(html({...node,description:'Frasco recarregável'}),url,product).price,58.95);
+});
