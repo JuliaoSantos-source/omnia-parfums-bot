@@ -32,3 +32,23 @@ test('ambiguous quote does not search and order remains review only',async t=>{
  const order=JSON.parse(await handle('a','order'));
  assert.equal(order.kind,'order_review');assert.equal(order.quotation,null);
 });
+
+test('order review rejects stale, mismatched and unverified quotations',async t=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'omnia-'));
+ t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+ const product={name:'Dior Sauvage',concentration:'EDP',ml:100};
+ const other={...product,ml:60};
+ const handle=createConversation({store:new SessionStore(dir),
+ interpret:async ({message})=>message==='quote'?{kind:'quote',product}:message==='ambiguous'?{kind:'quote',product:{name:'Other'}}:message==='other'?{kind:'order',product:other}:message==='recommend'?{kind:'recommend'}:{kind:'order'},
+ recommend:async()=>[],
+ search:async p=>['druni','beautinow'].map((supplier,i)=>({...p,supplier,inStock:true,currency:'EUR',verified:true,price:100+i,format:'retail',url:i?'https://beautinow.com/p':'https://druni.pt/p'})),
+ render:async ({result})=>JSON.stringify(result)});
+ const run=async message=>JSON.parse(await handle('a',message));
+ assert.equal((await run('quote')).quotation.status,'indicative');
+ assert.equal((await run('order')).quotation.status,'indicative');
+ assert.equal((await run('other')).quotation,null);
+ await run('ambiguous');
+ assert.equal((await run('order')).quotation,null);
+ await run('quote');await run('recommend');
+ assert.equal((await run('order')).quotation,null);
+});
