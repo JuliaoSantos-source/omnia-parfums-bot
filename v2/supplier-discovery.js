@@ -7,7 +7,7 @@ function createDiscovery({fetchImpl=globalThis.fetch,maxMaps=12,maxUrls=3}={}){
  const allowed=(value,host)=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&[host,'www.'+host].includes(u.hostname);}catch{return false;}};
  return async function findUrls({host,query,signal}){
  if(!Object.values(HOSTS).includes(host))return [];
- const tokens=norm(query).split(' ').filter(t=>t.length>2&&!['eau','parfum','toilette','extrait','edp','edt'].includes(t));
+ const tokens=norm(query).split(' ').filter(t=>t.length>2&&!/^\d+$/.test(t)&&!['eau','parfum','toilette','extrait','edp','edt'].includes(t));
  if(!tokens.length)return [];
  const queue=['https://'+host+'/sitemap.xml','https://www.'+host+'/sitemap.xml'],seen=new Set(),matches=new Set();
  while(queue.length&&seen.size<maxMaps&&matches.size<maxUrls){
