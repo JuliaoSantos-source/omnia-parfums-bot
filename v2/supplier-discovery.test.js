@@ -8,3 +8,9 @@ test('traverses supplier sitemap and rejects external URLs',async()=>{
  assert.ok(calls.every(u=>new URL(u).hostname.endsWith('beautinow.com')));
  assert.deepEqual(await find({host:'example.org',query:'Mancera'}),[]);
 });
+
+test('accepts product object from supplier search',async()=>{
+ const find=createDiscovery({fetchImpl:async url=>({ok:true,url,text:async()=>'<urlset><url><loc>https://beautinow.com/product/mancera-french-riviera</loc></url></urlset>'})});
+ assert.deepEqual(await find({host:'beautinow.com',product:{name:'Mancera French Riviera',ml:100,concentration:'EDP'}}),['https://beautinow.com/product/mancera-french-riviera']);
+ assert.deepEqual(await find({host:'beautinow.com'}),[]);
+});
