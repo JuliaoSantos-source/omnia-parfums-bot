@@ -5,9 +5,11 @@ const {HOSTS}=require('./supplier-search');
 function createDiscovery({fetchImpl=globalThis.fetch,maxMaps=12,maxUrls=3}={}){
  const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const allowed=(value,host)=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&[host,'www.'+host].includes(u.hostname);}catch{return false;}};
- return async function findUrls({host,query,signal}){
+ return async function findUrls({host,query,product,signal}){
  if(!Object.values(HOSTS).includes(host))return [];
- const tokens=norm(query).split(' ').filter(t=>t.length>2&&!/^\d+$/.test(t)&&!['eau','parfum','toilette','extrait','edp','edt'].includes(t));
+ const term=query??product?.name;
+ if(typeof term!=='string'||!term.trim())return [];
+ const tokens=norm(term).split(' ').filter(t=>t.length>2&&!/^\d+$/.test(t)&&!['eau','parfum','toilette','extrait','edp','edt'].includes(t));
  if(!tokens.length)return [];
  const queue=['https://'+host+'/sitemap.xml','https://www.'+host+'/sitemap.xml'],seen=new Set(),matches=new Set();
  while(queue.length&&seen.size<maxMaps&&matches.size<maxUrls){
