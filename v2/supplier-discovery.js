@@ -9,7 +9,7 @@ function createDiscovery({fetchImpl=globalThis.fetch,maxMaps=12,maxUrls=3}={}){
  if(!Object.values(HOSTS).includes(host))return [];
  const term=query??product?.name;
  if(typeof term!=='string'||!term.trim())return [];
- const tokens=norm(term).split(' ').filter(t=>t.length>2&&!/^\d+$/.test(t)&&!['eau','parfum','toilette','extrait','edp','edt'].includes(t));
+ const tokens=norm(product?.name??term.replace(/\b\d+\s*ml\b/gi,'')).split(' ').filter(t=>(t.length>2||/^\d+$/.test(t))&&!['eau','parfum','toilette','extrait','edp','edt','edc'].includes(t));
  if(!tokens.length)return [];
  const queue=['https://'+host+'/sitemap.xml','https://www.'+host+'/sitemap.xml'],seen=new Set(),matches=new Set();
  while(queue.length&&seen.size<maxMaps&&matches.size<maxUrls){
@@ -24,7 +24,7 @@ function createDiscovery({fetchImpl=globalThis.fetch,maxMaps=12,maxUrls=3}={}){
  const link=m[1].trim().replace(/&amp;/g,'&');if(!allowed(link,host))continue;
  if(index){if(queue.length<maxMaps*4&&!seen.has(link))queue.push(link);continue;}
  const path=norm(decodeURIComponent(new URL(link).pathname));
- if(tokens.every(t=>path.includes(t)))matches.add(link);
+ if(tokens.every(t=>path.split(' ').includes(t)))matches.add(link);
  if(matches.size>=maxUrls)break;
  }
  }catch(e){if(signal?.aborted)throw e;}
